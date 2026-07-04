@@ -1,0 +1,35 @@
+# Use Ubuntu Jammy (22.04) for glibc >= 2.35 (Unity / dedicated server)
+FROM ubuntu:jammy
+
+# Install required packages
+RUN apt-get update && apt-get install -y ca-certificates openssl
+
+# Copy the game server build into the container's working directory
+COPY NT_GroundedServer/ .
+
+# Copy the entrypoint script into the container
+COPY entrypoint.sh .
+
+# Ensure the entrypoint script is executable
+RUN chmod +x entrypoint.sh
+
+# Expose the default port (7777) inside the container
+EXPOSE 7777
+
+# Use the entrypoint script to start the server and handle shutdown
+CMD ["./entrypoint.sh"]
+
+# How to build (Dockerfile lives in repo; context is the folder that contains NT_GroundedServer/):
+# docker build --no-cache -t nt-grounded-server:latest -f D:\Grounded-Cloud\NT-Server\NT-Server-Build-Manager\NT_GroundedServer_DockerFile D:\My_Games\NightmareTag\Server\NT_Server_Docker
+# entrypoint.sh must be present next to NT_GroundedServer/ in the context dir (Build Manager copies it before build).
+
+# How to run:
+# docker run -d --name nt-grounded-server -p 7777:7777/udp -p 7777:7777/tcp -e SERVER_PORT=7777 nt-grounded-server:latest
+
+# How to push:
+# docker tag nt-grounded-server:latest digitalkyle/nt-grounded-server:latest
+# docker push digitalkyle/nt-grounded-server:latest
+
+# How to pull:
+# docker pull digitalkyle/nt-grounded-server:latest
+
